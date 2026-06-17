@@ -8,7 +8,7 @@ export const registerSchema = z
       .max(150, 'Username is too long'),
     email: z.email('Invalid email address'),
     phone: z.string().min(8, 'Phone number is required'),
-    role: z.enum(['customer', 'seller', 'admin']),
+    role: z.enum(['customer', 'seller']),
     password: z.string().min(8, 'Password must be at least 8 characters'),
     confirmPassword: z.string(),
     terms: z.boolean().refine((val) => val === true, {

@@ -157,3 +157,27 @@
 .auth-card {
   @apply w-full max-w-[530px] rounded-none sm:rounded-[20px] bg-transparent sm:bg-white border-0 sm:border-[0.5px] sm:border-[#d0d5dd] py-6 px-4 sm:py-10 sm:px-[50px] shadow-none sm:shadow-[40px_40px_60px_0px_#E4E6EABD];
 }
+
+.role-option {
+  @apply flex flex-col items-start gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 text-left transition-all duration-200 hover:border-primary/40 hover:bg-white;
+}
+
+.role-option--active {
+  @apply border-primary bg-white shadow-[0_0_0_3px_rgba(30,64,175,0.12)];
+}
+
+.role-option__icon {
+  @apply flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary;
+}
+
+.role-option--active .role-option__icon {
+  @apply bg-primary text-primary-foreground;
+}
+
+.role-option__title {
+  @apply text-sm font-bold text-foreground;
+}
+
+.role-option__hint {
+  @apply text-xs leading-snug text-muted-foreground;
+}

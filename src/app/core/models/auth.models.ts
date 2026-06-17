@@ -1,5 +1,7 @@
 export type UserRole = 'customer' | 'seller' | 'admin';
 
+export type RegisterRole = Exclude<UserRole, 'admin'>;
+
 export interface TokenPair {
   access: string;
   refresh: string;
@@ -9,7 +11,7 @@ export interface RegisterRequest {
   username: string;
   email: string;
   phone: string;
-  role: UserRole;
+  role: RegisterRole;
   password: string;
 }
 

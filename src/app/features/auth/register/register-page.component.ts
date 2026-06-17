@@ -2,7 +2,16 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
-import { LucideArrowRight, LucideLock, LucideMail, LucidePhone, LucideUser } from '@lucide/angular';
+import {
+  LucideArrowRight,
+  LucideLock,
+  LucideMail,
+  LucidePhone,
+  LucideShoppingBag,
+  LucideStore,
+  LucideUser,
+} from '@lucide/angular';
+import type { RegisterRole } from '@core/models/auth.models';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -27,6 +36,8 @@ import { registerSchema } from './register.schema';
     LucideMail,
     LucidePhone,
     LucideLock,
+    LucideStore,
+    LucideShoppingBag,
     LucideArrowRight,
     HlmButtonImports,
     HlmInputImports,
@@ -71,16 +82,6 @@ import { registerSchema } from './register.schema';
           </div>
 
           <div ngmMotion [initial]="{ opacity: 0, y: 10 }" [animate]="{ opacity: 1, y: 0 }" [transition]="fieldTransition(4)">
-            <label hlmLabel for="register-role" class="text-sm font-bold">Account type</label>
-            <select id="register-role" formControlName="role" class="auth-input mt-2 w-full rounded-md border border-input bg-[#f8fafc]">
-              <option value="seller">Seller</option>
-              <option value="customer">Customer</option>
-              <option value="admin">Admin</option>
-            </select>
-            <app-field-error [message]="getZodError(form.controls.role)" />
-          </div>
-
-          <div ngmMotion [initial]="{ opacity: 0, y: 10 }" [animate]="{ opacity: 1, y: 0 }" [transition]="fieldTransition(5)">
             <label hlmLabel for="register-password" class="text-sm font-bold">Password</label>
             <div class="relative mt-2">
               <svg lucideLock class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground"></svg>
@@ -89,13 +90,44 @@ import { registerSchema } from './register.schema';
             <app-field-error [message]="getZodError(form.controls.password)" />
           </div>
 
-          <div ngmMotion [initial]="{ opacity: 0, y: 10 }" [animate]="{ opacity: 1, y: 0 }" [transition]="fieldTransition(6)">
+          <div ngmMotion [initial]="{ opacity: 0, y: 10 }" [animate]="{ opacity: 1, y: 0 }" [transition]="fieldTransition(5)">
             <label hlmLabel for="register-confirm-password" class="text-sm font-bold">Confirm password</label>
             <div class="relative mt-2">
               <svg lucideLock class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground"></svg>
               <input hlmInput id="register-confirm-password" type="password" formControlName="confirmPassword" placeholder="Re-enter password" class="auth-input" />
             </div>
             <app-field-error [message]="getZodError(form.controls.confirmPassword)" />
+          </div>
+
+          <div ngmMotion [initial]="{ opacity: 0, y: 10 }" [animate]="{ opacity: 1, y: 0 }" [transition]="fieldTransition(6)">
+            <label class="text-sm font-bold">Account type</label>
+            <div class="mt-2 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                (click)="selectRole('seller')"
+                class="role-option"
+                [class.role-option--active]="form.controls.role.value === 'seller'"
+              >
+                <span class="role-option__icon">
+                  <svg lucideStore class="w-5 h-5"></svg>
+                </span>
+                <span class="role-option__title">Seller</span>
+                <span class="role-option__hint">Sell products on the platform</span>
+              </button>
+              <button
+                type="button"
+                (click)="selectRole('customer')"
+                class="role-option"
+                [class.role-option--active]="form.controls.role.value === 'customer'"
+              >
+                <span class="role-option__icon">
+                  <svg lucideShoppingBag class="w-5 h-5"></svg>
+                </span>
+                <span class="role-option__title">Customer</span>
+                <span class="role-option__hint">Browse and buy products</span>
+              </button>
+            </div>
+            <app-field-error [message]="getZodError(form.controls.role)" />
           </div>
         </div>
 
@@ -147,13 +179,18 @@ export class RegisterPageComponent {
       username: ['', Validators.required],
       email: ['', Validators.required],
       phone: ['', Validators.required],
-      role: ['seller' as const, Validators.required],
+      role: ['customer' as RegisterRole, Validators.required],
       password: ['', Validators.required],
       confirmPassword: ['', Validators.required],
       terms: [false],
     },
     { validators: zodValidator(registerSchema) },
   );
+
+  selectRole(role: RegisterRole): void {
+    this.form.controls.role.setValue(role);
+    this.form.controls.role.markAsTouched();
+  }
 
   async onSubmit(): Promise<void> {
     this.form.markAllAsTouched();
