@@ -18,4 +18,33 @@ export const API_ENDPOINTS = {
     profile: '/accounts/profile/',
     health: '/accounts/health/',
   },
+  content: {
+    landing: '/content/landing/',
+    banners: '/content/banners/',
+    bannerDetail: (id: number) => `/content/banners/${id}/`,
+  },
+  products: {
+    list: '/products/',
+    detail: (id: number) => `/products/${id}/`,
+    categories: '/products/categories/',
+    categoryDetail: (id: number) => `/products/categories/${id}/`,
+  },
+  vendors: {
+    list: '/vendors/',
+    detail: (id: number) => `/vendors/${id}/`,
+  },
+  cart: {
+    list: '/cart/',
+    add: '/cart/add/',
+    clear: '/cart/clear/',
+    adminList: '/cart/admin/',
+    itemDetail: (id: number) => `/cart/items/${id}/`,
+  },
+  orders: {
+    list: '/orders/',
+    detail: (id: number) => `/orders/${id}/`,
+    checkout: '/orders/checkout/',
+    cancel: (id: number) => `/orders/${id}/cancel/`,
+    status: (id: number) => `/orders/${id}/status/`,
+  },
 } as const;
