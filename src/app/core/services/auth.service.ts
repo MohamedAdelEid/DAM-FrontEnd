@@ -15,6 +15,7 @@ import {
 } from '@core/models/auth.models';
 import { ROUTES } from '@core/constants/routes';
 import { TokenStorageService } from '@core/services/token-storage.service';
+import { CartService } from '@core/services/cart.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -22,6 +23,7 @@ export class AuthService {
   private readonly authApi = inject(AuthApiService);
   private readonly accountsApi = inject(AccountsApiService);
   private readonly tokenStorage = inject(TokenStorageService);
+  private readonly cartService = inject(CartService);
 
   readonly user = signal<UserProfile | null>(null);
   readonly initialized = signal(false);
@@ -35,9 +37,11 @@ export class AuthService {
     try {
       const profile = await firstValueFrom(this.accountsApi.getProfile());
       this.user.set(profile);
+      await this.cartService.loadCart();
     } catch {
       this.tokenStorage.clearTokens();
       this.user.set(null);
+      this.cartService.clearLocal();
     } finally {
       this.initialized.set(true);
     }
@@ -56,6 +60,7 @@ export class AuthService {
     this.tokenStorage.setTokens(tokens.access, tokens.refresh);
     const profile = await firstValueFrom(this.accountsApi.getProfile());
     this.user.set(profile);
+    await this.cartService.loadCart();
     return profile;
   }
 
@@ -70,6 +75,7 @@ export class AuthService {
     }
     this.tokenStorage.clearTokens();
     this.user.set(null);
+    this.cartService.clearLocal();
     await this.router.navigate([ROUTES.AUTH.LOGIN]);
   }
 
