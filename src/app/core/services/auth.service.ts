@@ -1,0 +1,95 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { AccountsApiService } from '@core/api/accounts-api.service';
+import { AuthApiService } from '@core/api/auth-api.service';
+import {
+  ForgotPasswordRequest,
+  LoginRequest,
+  RegisterRequest,
+  ResendVerificationRequest,
+  ResetPasswordRequest,
+  UserProfile,
+  VerifyEmailRequest,
+  VerifyResetOtpRequest,
+} from '@core/models/auth.models';
+import { ROUTES } from '@core/constants/routes';
+import { TokenStorageService } from '@core/services/token-storage.service';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly router = inject(Router);
+  private readonly authApi = inject(AuthApiService);
+  private readonly accountsApi = inject(AccountsApiService);
+  private readonly tokenStorage = inject(TokenStorageService);
+
+  readonly user = signal<UserProfile | null>(null);
+  readonly initialized = signal(false);
+
+  async initialize(): Promise<void> {
+    if (!this.tokenStorage.hasTokens()) {
+      this.initialized.set(true);
+      return;
+    }
+
+    try {
+      const profile = await firstValueFrom(this.accountsApi.getProfile());
+      this.user.set(profile);
+    } catch {
+      this.tokenStorage.clearTokens();
+      this.user.set(null);
+    } finally {
+      this.initialized.set(true);
+    }
+  }
+
+  isAuthenticated(): boolean {
+    return this.user() !== null;
+  }
+
+  async register(payload: RegisterRequest) {
+    return firstValueFrom(this.authApi.register(payload));
+  }
+
+  async login(payload: LoginRequest): Promise<UserProfile> {
+    const tokens = await firstValueFrom(this.authApi.login(payload));
+    this.tokenStorage.setTokens(tokens.access, tokens.refresh);
+    const profile = await firstValueFrom(this.accountsApi.getProfile());
+    this.user.set(profile);
+    return profile;
+  }
+
+  async logout(): Promise<void> {
+    const refresh = this.tokenStorage.getRefreshToken();
+    if (refresh) {
+      try {
+        await firstValueFrom(this.authApi.logout(refresh));
+      } catch {
+        // Ignore logout API errors and clear local session anyway.
+      }
+    }
+    this.tokenStorage.clearTokens();
+    this.user.set(null);
+    await this.router.navigate([ROUTES.AUTH.LOGIN]);
+  }
+
+  async verifyEmail(payload: VerifyEmailRequest) {
+    return firstValueFrom(this.authApi.verifyEmail(payload));
+  }
+
+  async resendVerification(payload: ResendVerificationRequest) {
+    return firstValueFrom(this.authApi.resendVerification(payload));
+  }
+
+  async forgotPassword(payload: ForgotPasswordRequest) {
+    return firstValueFrom(this.authApi.forgotPassword(payload));
+  }
+
+  async verifyResetOtp(payload: VerifyResetOtpRequest) {
+    return firstValueFrom(this.authApi.verifyResetOtp(payload));
+  }
+
+  async resetPassword(payload: ResetPasswordRequest) {
+    return firstValueFrom(this.authApi.resetPassword(payload));
+  }
+}
