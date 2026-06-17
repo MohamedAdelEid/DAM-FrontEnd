@@ -1,11 +1,14 @@
 import { Type } from '@angular/core';
 import {
   LucideGrid3x3,
+  LucideImage,
   LucideLayoutDashboard,
   LucideLogOut,
   LucidePackage,
   LucideSettings,
+  LucideShoppingBag,
   LucideShoppingCart,
+  LucideStore,
   LucideUsers,
 } from '@lucide/angular';
 import { ROUTES } from './routes';
@@ -28,7 +31,10 @@ export const adminSidebarItems: SidebarItems = {
     { id: 'dashboard', label: 'Dashboard', href: ROUTES.DASHBOARD.HOME, icon: LucideLayoutDashboard },
     { id: 'products', label: 'Products', href: ROUTES.DASHBOARD.PRODUCTS, icon: LucidePackage },
     { id: 'categories', label: 'Categories', href: ROUTES.DASHBOARD.CATEGORIES, icon: LucideGrid3x3 },
+    { id: 'banners', label: 'Banners', href: ROUTES.DASHBOARD.BANNERS, icon: LucideImage },
+    { id: 'sellers', label: 'Sellers', href: ROUTES.DASHBOARD.SELLERS, icon: LucideStore },
     { id: 'orders', label: 'Orders', href: ROUTES.DASHBOARD.ORDERS, icon: LucideShoppingCart },
+    { id: 'carts', label: 'Carts', href: ROUTES.DASHBOARD.CARTS, icon: LucideShoppingBag },
     { id: 'customers', label: 'Customers', href: ROUTES.DASHBOARD.CUSTOMERS, icon: LucideUsers },
   ],
   secondary: [
