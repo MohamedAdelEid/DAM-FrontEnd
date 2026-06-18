@@ -17,6 +17,9 @@ export const API_ENDPOINTS = {
   accounts: {
     profile: '/accounts/profile/',
     health: '/accounts/health/',
+    adminStats: '/accounts/admin/stats/',
+    adminUsers: '/accounts/admin/users/',
+    adminUserDetail: (id: number) => `/accounts/admin/users/${id}/`,
   },
   content: {
     landing: '/content/landing/',
@@ -31,7 +34,11 @@ export const API_ENDPOINTS = {
   },
   vendors: {
     list: '/vendors/',
+    me: '/vendors/me/',
     detail: (id: number) => `/vendors/${id}/`,
+  },
+  seller: {
+    stats: '/seller/stats/',
   },
   cart: {
     list: '/cart/',
@@ -42,6 +49,8 @@ export const API_ENDPOINTS = {
   },
   orders: {
     list: '/orders/',
+    sellerList: '/orders/seller/',
+    sellerDetail: (id: number) => `/orders/seller/${id}/`,
     detail: (id: number) => `/orders/${id}/`,
     checkout: '/orders/checkout/',
     cancel: (id: number) => `/orders/${id}/cancel/`,
