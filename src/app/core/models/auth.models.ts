@@ -24,8 +24,14 @@ export interface RegisterResponse {
 }
 
 export interface LoginRequest {
-  username: string;
+  email: string;
   password: string;
+}
+
+export interface LoginResponse extends TokenPair {
+  role: UserRole;
+  username: string;
+  email: string;
 }
 
 export interface VerifyEmailRequest {
@@ -66,6 +72,7 @@ export interface UserProfile {
   address: string;
   city: string;
   country: string;
+  profile_image?: string | null;
 }
 
 export interface ApiDetailResponse {

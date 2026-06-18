@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
-import { LucideArrowRight, LucideLock, LucideUser } from '@lucide/angular';
+import { LucideArrowRight, LucideLock, LucideMail } from '@lucide/angular';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -11,6 +11,7 @@ import { ROUTES } from '@core/constants/routes';
 import { AuthService } from '@core/services/auth.service';
 import { ToastService } from '@core/services/toast.service';
 import { getApiErrorMessage } from '@core/utils/api-error';
+import { getDefaultRouteForRole } from '@core/utils/auth-navigation';
 import { getZodError, zodValidator } from '@core/validators/zod-validator';
 import { FieldErrorComponent } from '@shared/components/field-error.component';
 import { fieldTransition } from '@layouts/dashboard/constants/animations';
@@ -23,7 +24,7 @@ import { loginSchema } from './login.schema';
     ReactiveFormsModule,
     RouterLink,
     NgmMotionDirective,
-    LucideUser,
+    LucideMail,
     LucideLock,
     LucideArrowRight,
     HlmButtonImports,
@@ -42,12 +43,12 @@ import { loginSchema } from './login.schema';
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="max-w-[430px]">
         <div class="space-y-5">
           <div ngmMotion [initial]="{ opacity: 0, y: 10 }" [animate]="{ opacity: 1, y: 0 }" [transition]="fieldTransition(1)">
-            <label hlmLabel for="login-username" class="text-sm font-bold">Username</label>
+            <label hlmLabel for="login-email" class="text-sm font-bold">Email</label>
             <div class="relative mt-2">
-              <svg lucideUser class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground"></svg>
-              <input hlmInput id="login-username" formControlName="username" placeholder="admin" class="auth-input" />
+              <svg lucideMail class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground"></svg>
+              <input hlmInput id="login-email" type="email" formControlName="email" placeholder="admin@dam.test" class="auth-input" />
             </div>
-            <app-field-error [message]="getZodError(form.controls.username)" />
+            <app-field-error [message]="getZodError(form.controls.email)" />
           </div>
 
           <div ngmMotion [initial]="{ opacity: 0, y: 10 }" [animate]="{ opacity: 1, y: 0 }" [transition]="fieldTransition(2)">
@@ -95,6 +96,7 @@ export class LoginPageComponent {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
 
   protected readonly routes = ROUTES;
@@ -104,7 +106,7 @@ export class LoginPageComponent {
 
   readonly form = this.fb.nonNullable.group(
     {
-      username: ['', Validators.required],
+      email: ['', Validators.required],
       password: ['', Validators.required],
       rememberMe: [false],
     },
@@ -116,21 +118,25 @@ export class LoginPageComponent {
     if (this.form.invalid) return;
 
     this.isSubmitting.set(true);
-    const { username, password } = this.form.getRawValue();
+    const { email, password } = this.form.getRawValue();
 
     try {
-      await this.auth.login({ username, password });
-      this.toast.success({ title: 'Signed in', description: 'Welcome to your store dashboard.' });
-      await this.router.navigate([ROUTES.DASHBOARD.HOME]);
+      const profile = await this.auth.login({ email, password });
+      this.toast.success({ title: 'Signed in', description: 'Welcome back.' });
+
+      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+      const destination =
+        returnUrl?.startsWith('/') ? returnUrl : getDefaultRouteForRole(profile.role);
+      await this.router.navigateByUrl(destination);
     } catch (error) {
-      const message = getApiErrorMessage(error, 'Invalid username or password.');
+      const message = getApiErrorMessage(error, 'Invalid email or password.');
       if (message.toLowerCase().includes('verify your email')) {
         this.toast.warning({
           title: 'Email not verified',
           description: 'Please verify your email before signing in.',
         });
         await this.router.navigate([ROUTES.AUTH.VERIFY_EMAIL], {
-          queryParams: { email: username.includes('@') ? username : undefined },
+          queryParams: { email },
         });
         return;
       }

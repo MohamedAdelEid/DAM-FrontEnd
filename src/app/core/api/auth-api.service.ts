@@ -5,6 +5,7 @@ import {
   ApiDetailResponse,
   ForgotPasswordRequest,
   LoginRequest,
+  LoginResponse,
   RegisterRequest,
   RegisterResponse,
   ResendVerificationRequest,
@@ -25,8 +26,8 @@ export class AuthApiService {
     return this.http.post<RegisterResponse>(`${this.baseUrl}${API_ENDPOINTS.auth.register}`, payload);
   }
 
-  login(payload: LoginRequest): Observable<TokenPair> {
-    return this.http.post<TokenPair>(`${this.baseUrl}${API_ENDPOINTS.auth.login}`, payload);
+  login(payload: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.baseUrl}${API_ENDPOINTS.auth.login}`, payload);
   }
 
   refresh(refresh: string): Observable<TokenPair> {

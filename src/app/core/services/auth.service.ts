@@ -10,12 +10,14 @@ import {
   ResendVerificationRequest,
   ResetPasswordRequest,
   UserProfile,
+  UserRole,
   VerifyEmailRequest,
   VerifyResetOtpRequest,
 } from '@core/models/auth.models';
 import { ROUTES } from '@core/constants/routes';
 import { TokenStorageService } from '@core/services/token-storage.service';
 import { CartService } from '@core/services/cart.service';
+import { decodeJwtPayload } from '@core/utils/jwt';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -34,6 +36,11 @@ export class AuthService {
       return;
     }
 
+    const access = this.tokenStorage.getAccessToken();
+    if (access) {
+      this.hydrateUserFromAccessToken(access);
+    }
+
     try {
       const profile = await firstValueFrom(this.accountsApi.getProfile());
       this.user.set(profile);
@@ -47,8 +54,32 @@ export class AuthService {
     }
   }
 
+  private hydrateUserFromAccessToken(access: string): void {
+    const claims = decodeJwtPayload(access);
+    if (!claims || typeof claims['role'] !== 'string') return;
+
+    this.user.set({
+      username: typeof claims['username'] === 'string' ? claims['username'] : '',
+      email: typeof claims['email'] === 'string' ? claims['email'] : '',
+      phone: '',
+      role: claims['role'] as UserRole,
+      full_name: '',
+      address: '',
+      city: '',
+      country: '',
+    });
+  }
+
   isAuthenticated(): boolean {
     return this.user() !== null;
+  }
+
+  isAdmin(): boolean {
+    return this.user()?.role === 'admin';
+  }
+
+  isSeller(): boolean {
+    return this.user()?.role === 'seller';
   }
 
   async register(payload: RegisterRequest) {
@@ -56,8 +87,19 @@ export class AuthService {
   }
 
   async login(payload: LoginRequest): Promise<UserProfile> {
-    const tokens = await firstValueFrom(this.authApi.login(payload));
-    this.tokenStorage.setTokens(tokens.access, tokens.refresh);
+    const response = await firstValueFrom(this.authApi.login(payload));
+    this.tokenStorage.setTokens(response.access, response.refresh);
+    this.user.set({
+      username: response.username,
+      email: response.email,
+      phone: '',
+      role: response.role,
+      full_name: '',
+      address: '',
+      city: '',
+      country: '',
+    });
+
     const profile = await firstValueFrom(this.accountsApi.getProfile());
     this.user.set(profile);
     await this.cartService.loadCart();
