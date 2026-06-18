@@ -10,6 +10,9 @@ export const ROUTES = {
   DASHBOARD: {
     HOME: '/dashboard',
     PRODUCTS: '/dashboard/products',
+    MY_PRODUCTS: '/dashboard/my-products',
+    MY_ORDERS: '/dashboard/my-orders',
+    STORE: '/dashboard/store',
     CATEGORIES: '/dashboard/categories',
     BANNERS: '/dashboard/banners',
     SELLERS: '/dashboard/sellers',

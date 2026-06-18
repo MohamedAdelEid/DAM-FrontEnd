@@ -1,8 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { Router } from '@angular/router';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { LucidePanelLeftClose, LucideShoppingBag } from '@lucide/angular';
-import { adminSidebarItems, SidebarItem, SidebarItems } from '@core/constants/sidebar-items';
+import { getSidebarItemsForRole, SidebarItem, SidebarItems } from '@core/constants/sidebar-items';
 import { AuthService } from '@core/services/auth.service';
 import { cn } from '@shared/utils/cn';
 import {
@@ -45,7 +44,7 @@ import { SidebarNavItemComponent } from './sidebar-nav-item.component';
             </div>
             <div>
               <p class="font-extrabold text-sidebar-foreground leading-tight">DAM Store</p>
-              <p class="text-xs text-muted-foreground">Admin panel</p>
+              <p class="text-xs text-muted-foreground">{{ panelLabel() }}</p>
             </div>
           </div>
         }
@@ -62,7 +61,7 @@ import { SidebarNavItemComponent } from './sidebar-nav-item.component';
         </button>
       </div>
 
-      <nav class="flex flex-col pt-4 flex-1">
+      <nav class="flex flex-col pt-4 flex-1 overflow-y-auto">
         @if (!isCollapsed()) {
           <p class="text-sm text-sidebar-foreground mb-3">Main pages</p>
         }
@@ -73,7 +72,6 @@ import { SidebarNavItemComponent } from './sidebar-nav-item.component';
               [item]="item"
               [index]="i"
               [isCollapsed]="isCollapsed()"
-              [isActive]="activeItem() === item.id"
               (clicked)="onItemClick(item)"
             />
           }
@@ -89,7 +87,6 @@ import { SidebarNavItemComponent } from './sidebar-nav-item.component';
               [item]="item"
               [index]="items().main.length + i"
               [isCollapsed]="isCollapsed()"
-              [isActive]="activeItem() === item.id"
               (clicked)="onItemClick(item)"
             />
           }
@@ -99,10 +96,8 @@ import { SidebarNavItemComponent } from './sidebar-nav-item.component';
   `,
 })
 export class DashboardSidebarComponent {
-  private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
 
-  readonly items = input<SidebarItems>(adminSidebarItems);
   readonly isCollapsed = input(false);
   readonly isMobile = input(false);
   readonly toggle = output<void>();
@@ -113,19 +108,19 @@ export class DashboardSidebarComponent {
   protected readonly SIDEBAR_DURATION = SIDEBAR_DURATION;
   protected readonly SIDEBAR_EASE = SIDEBAR_EASE;
 
-  readonly activeItem = computed(() => {
-    const url = this.router.url;
-    const all = [...this.items().main, ...this.items().secondary];
-    return all.find((item) => item.href && url.startsWith(item.href))?.id ?? 'dashboard';
+  readonly items = computed<SidebarItems>(() => getSidebarItemsForRole(this.auth.user()?.role));
+
+  readonly panelLabel = computed(() => {
+    const role = this.auth.user()?.role;
+    if (role === 'admin') return 'Admin panel';
+    if (role === 'seller') return 'Seller panel';
+    return 'My account';
   });
 
   onItemClick(item: SidebarItem): void {
     if (item.id === 'logout') {
       void this.auth.logout();
       return;
-    }
-    if (item.href) {
-      void this.router.navigateByUrl(item.href);
     }
     if (this.isMobile()) {
       this.toggle.emit();
